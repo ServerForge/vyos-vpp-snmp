@@ -1,0 +1,40 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure)
+        # Create AgentX socket directory
+        if [ ! -d /var/agentx ]; then
+            mkdir -p /var/agentx
+            chmod 770 /var/agentx
+        fi
+
+        # Set ownership if snmpd user exists
+        if getent passwd Debian-snmp > /dev/null 2>&1; then
+            if getent group vpp > /dev/null 2>&1; then
+                chown Debian-snmp:vpp /var/agentx || true
+            fi
+        fi
+
+        # Add Debian-snmp user to vpp group for socket access
+        if getent passwd Debian-snmp > /dev/null 2>&1; then
+            if getent group vpp > /dev/null 2>&1; then
+                usermod -a -G vpp Debian-snmp || true
+            fi
+        fi
+
+        # Restart snmpd to load new configuration
+        if systemctl is-active --quiet snmpd; then
+            systemctl restart snmpd || true
+        fi
+
+        # Reload systemd
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload || true
+        fi
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

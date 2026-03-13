@@ -1,0 +1,10 @@
+vpp-snmp-agent (1.0.0-1) unstable; urgency=medium
+
+  * Initial release
+  * Python-based SNMP AgentX for VPP
+  * Direct VPP API integration without vppcfg dependency
+  * IF-MIB support for interface statistics
+  * Automatic interface discovery and mapping
+  * Systemd service integration
+
+ -- Kyle McClammy <packages@serverforge.org>  Sat, 08 Mar 2026 23:00:00 -0400

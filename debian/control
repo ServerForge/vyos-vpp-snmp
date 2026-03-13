@@ -1,0 +1,36 @@
+Source: vpp-snmp-agent
+Section: net
+Priority: optional
+Maintainer: Kyle McClammy <packages@serverforge.org>
+Build-Depends: debhelper (>= 11),
+               dh-python,
+               python3-all,
+               python3-setuptools
+Standards-Version: 4.5.0
+Homepage: https://git.serverforge.org/serverforge/vyos-vpp-snmp
+
+Package: vpp-snmp-agent
+Architecture: all
+Depends: ${python3:Depends},
+         ${misc:Depends},
+         python3-vpp-api (>= 23.10),
+         python3-yaml,
+         snmpd,
+         vpp
+Description: SNMP AgentX for VPP on VyOS
+ This package provides an SNMP AgentX daemon that exposes VPP (Vector Packet
+ Processing) interface statistics via standard IF-MIB objects.
+ .
+ Unlike other implementations, this agent does not require external
+ configuration tools like vppcfg. It directly queries VPP's API and stats
+ sockets to gather interface information and statistics.
+ .
+ This package includes a vendored copy of PyAgentX3, so no separate
+ python3-pyagentx installation is required.
+ .
+ Features:
+  - Direct VPP integration using vpp-papi
+  - Standard IF-MIB support
+  - Automatic interface discovery
+  - Real-time statistics polling
+  - Self-contained with vendored dependencies

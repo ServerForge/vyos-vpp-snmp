@@ -1,0 +1,413 @@
+VPP-IF-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+    MODULE-IDENTITY, OBJECT-TYPE, enterprises,
+    Integer32, Counter32, Counter64, Gauge32, TimeTicks
+        FROM SNMPv2-SMI
+    TEXTUAL-CONVENTION, DisplayString, PhysAddress
+        FROM SNMPv2-TC
+    MODULE-COMPLIANCE, OBJECT-GROUP
+        FROM SNMPv2-CONF;
+
+vppIfMIB MODULE-IDENTITY
+    LAST-UPDATED "202603090000Z"
+    ORGANIZATION "ServerForge"
+    CONTACT-INFO
+        "Kyle McClammy
+         Email: packages@serverforge.org"
+    DESCRIPTION
+        "The MIB module for VPP (Vector Packet Processing) interface
+         statistics. This MIB mirrors the structure of IF-MIB and
+         IF-MIB-X to provide VPP-specific interface information."
+    REVISION "202603090000Z"
+    DESCRIPTION
+        "Initial version of VPP-IF-MIB"
+    ::= { enterprises 65322 1 1 }
+
+-- Textual Conventions
+
+InterfaceIndex ::= TEXTUAL-CONVENTION
+    DISPLAY-HINT "d"
+    STATUS       current
+    DESCRIPTION
+        "A unique value, greater than zero, for each interface."
+    SYNTAX       Integer32 (1..2147483647)
+
+-- Top-level structure
+-- Tables hang directly off vppIfMIB (enterprises.65322.1.1)
+
+-- ================================================================
+-- VPP Interface Table (mirrors ifTable from IF-MIB)
+-- ================================================================
+
+vppIfTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF VppIfEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "A list of VPP interface entries. The number of entries
+         is given by the number of interfaces present in VPP."
+    ::= { vppIfMIB 1 }
+
+vppIfEntry OBJECT-TYPE
+    SYNTAX      VppIfEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "An entry containing management information applicable to a
+         particular VPP interface."
+    INDEX   { vppIfIndex }
+    ::= { vppIfTable 1 }
+
+VppIfEntry ::= SEQUENCE {
+    vppIfIndex          InterfaceIndex,
+    vppIfDescr          DisplayString,
+    vppIfType           Integer32,
+    vppIfMtu            Integer32,
+    vppIfSpeed          Gauge32,
+    vppIfPhysAddress    PhysAddress,
+    vppIfAdminStatus    Integer32,
+    vppIfOperStatus     Integer32,
+    vppIfLastChange     TimeTicks,
+    vppIfInOctets       Counter32,
+    vppIfInUcastPkts    Counter32,
+    vppIfInDiscards     Counter32,
+    vppIfInErrors       Counter32,
+    vppIfOutOctets      Counter32,
+    vppIfOutUcastPkts   Counter32,
+    vppIfOutDiscards    Counter32,
+    vppIfOutErrors      Counter32,
+    vppIfPuntPackets    Counter64
+}
+
+vppIfIndex OBJECT-TYPE
+    SYNTAX      InterfaceIndex
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "A unique value for each VPP interface, corresponding to
+         the sw_if_index in VPP."
+    ::= { vppIfEntry 1 }
+
+vppIfDescr OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "A textual string containing the name of the interface."
+    ::= { vppIfEntry 2 }
+
+vppIfType OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The type of interface. Fixed value of 6 (ethernetCsmacd)."
+    ::= { vppIfEntry 3 }
+
+vppIfMtu OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The size of the largest packet which can be sent/received
+         on the interface, specified in octets."
+    ::= { vppIfEntry 4 }
+
+vppIfSpeed OBJECT-TYPE
+    SYNTAX      Gauge32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "An estimate of the interface's current bandwidth in bits
+         per second."
+    ::= { vppIfEntry 5 }
+
+vppIfPhysAddress OBJECT-TYPE
+    SYNTAX      PhysAddress
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The interface's MAC address."
+    ::= { vppIfEntry 6 }
+
+vppIfAdminStatus OBJECT-TYPE
+    SYNTAX      INTEGER {
+                    up(1),
+                    down(2)
+                }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The desired state of the interface."
+    ::= { vppIfEntry 7 }
+
+vppIfOperStatus OBJECT-TYPE
+    SYNTAX      INTEGER {
+                    up(1),
+                    down(2)
+                }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The current operational state of the interface."
+    ::= { vppIfEntry 8 }
+
+vppIfLastChange OBJECT-TYPE
+    SYNTAX      TimeTicks
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The value of sysUpTime at the time the interface entered
+         its current operational state."
+    ::= { vppIfEntry 9 }
+
+vppIfInOctets OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The total number of octets received on the interface,
+         including framing characters. This is a 32-bit counter."
+    ::= { vppIfEntry 10 }
+
+vppIfInUcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The number of packets delivered to a higher-layer protocol.
+         This is a 32-bit counter."
+    ::= { vppIfEntry 11 }
+
+vppIfInDiscards OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The number of inbound packets which were chosen to be
+         discarded. This is a 32-bit counter."
+    ::= { vppIfEntry 13 }
+
+vppIfInErrors OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The number of inbound packets that contained errors.
+         This is a 32-bit counter."
+    ::= { vppIfEntry 14 }
+
+vppIfOutOctets OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The total number of octets transmitted out of the
+         interface. This is a 32-bit counter."
+    ::= { vppIfEntry 16 }
+
+vppIfOutUcastPkts OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The total number of packets that higher-level protocols
+         requested be transmitted. This is a 32-bit counter."
+    ::= { vppIfEntry 17 }
+
+vppIfOutDiscards OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The number of outbound packets which were chosen to be
+         discarded. This is a 32-bit counter."
+    ::= { vppIfEntry 19 }
+
+vppIfOutErrors OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The number of outbound packets that could not be transmitted
+         because of errors. This is a 32-bit counter."
+    ::= { vppIfEntry 20 }
+
+vppIfPuntPackets OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The number of packets punted from VPP fast-path to the
+         slow-path (e.g. Linux control plane) for this interface."
+    ::= { vppIfEntry 21 }
+
+-- ================================================================
+-- VPP Interface Extensions Table (mirrors ifXTable from IF-MIB)
+-- ================================================================
+
+vppIfXTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF VppIfXEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "A list of VPP interface extension entries containing
+         64-bit counters and additional information."
+    ::= { vppIfMIB 2 }
+
+vppIfXEntry OBJECT-TYPE
+    SYNTAX      VppIfXEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "An entry containing extended management information applicable
+         to a particular VPP interface."
+    AUGMENTS { vppIfEntry }
+    ::= { vppIfXTable 1 }
+
+VppIfXEntry ::= SEQUENCE {
+    vppIfName           DisplayString,
+    vppIfHCInOctets     Counter64,
+    vppIfHCInUcastPkts  Counter64,
+    vppIfHCOutOctets    Counter64,
+    vppIfHCOutUcastPkts Counter64,
+    vppIfHighSpeed      Gauge32,
+    vppIfAlias          DisplayString,
+    vppIfHCPuntPackets  Counter64
+}
+
+vppIfName OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The textual name of the interface as assigned by VPP."
+    ::= { vppIfXEntry 1 }
+
+vppIfHCInOctets OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The total number of octets received on the interface,
+         including framing characters. This is a 64-bit counter
+         (High Capacity)."
+    ::= { vppIfXEntry 6 }
+
+vppIfHCInUcastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The number of packets delivered to a higher-layer protocol.
+         This is a 64-bit counter (High Capacity)."
+    ::= { vppIfXEntry 7 }
+
+vppIfHCOutOctets OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The total number of octets transmitted out of the interface.
+         This is a 64-bit counter (High Capacity)."
+    ::= { vppIfXEntry 10 }
+
+vppIfHCOutUcastPkts OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The total number of packets that higher-level protocols
+         requested be transmitted. This is a 64-bit counter
+         (High Capacity)."
+    ::= { vppIfXEntry 11 }
+
+vppIfHighSpeed OBJECT-TYPE
+    SYNTAX      Gauge32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "An estimate of the interface's current bandwidth in units
+         of 1,000,000 bits per second. For interfaces that do not
+         vary in bandwidth or for those where no accurate estimation
+         can be made, this object should contain the nominal bandwidth.
+         This mirrors ifHighSpeed from IF-MIB."
+    ::= { vppIfXEntry 15 }
+
+vppIfAlias OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE(0..64))
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "This object is an 'alias' name for the interface as
+         specified by VyOS configuration or the VPP interface tag.
+         This is similar to ifAlias in IF-MIB."
+    ::= { vppIfXEntry 18 }
+
+vppIfHCPuntPackets OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The number of packets punted from VPP fast-path to the
+         slow-path (e.g. Linux control plane) for this interface.
+         This is a 64-bit counter (High Capacity)."
+    ::= { vppIfXEntry 19 }
+
+-- ================================================================
+-- VPP Punt Reasons Table
+-- ================================================================
+
+vppPuntTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF VppPuntEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "A table of VPP punt reason counters. Each entry represents
+         a punt reason (e.g. ip4-local, ip6-local, ipsec) with its
+         aggregate packet count across all threads."
+    ::= { vppIfMIB 3 }
+
+vppPuntEntry OBJECT-TYPE
+    SYNTAX      VppPuntEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "An entry containing a VPP punt reason and its counter."
+    INDEX   { vppPuntIndex }
+    ::= { vppPuntTable 1 }
+
+VppPuntEntry ::= SEQUENCE {
+    vppPuntIndex    Integer32,
+    vppPuntReason   DisplayString,
+    vppPuntPackets  Counter64
+}
+
+vppPuntIndex OBJECT-TYPE
+    SYNTAX      Integer32 (1..2147483647)
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "A unique index for each punt reason."
+    ::= { vppPuntEntry 1 }
+
+vppPuntReason OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The VPP punt reason string (e.g. ip4-local, ip6-local,
+         ipsec4-punt, etc.)."
+    ::= { vppPuntEntry 2 }
+
+vppPuntPackets OBJECT-TYPE
+    SYNTAX      Counter64
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The total number of packets punted for this reason,
+         summed across all VPP worker threads."
+    ::= { vppPuntEntry 3 }
+
+END

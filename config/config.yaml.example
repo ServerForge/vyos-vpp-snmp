@@ -1,0 +1,12 @@
+vpp:
+  api_socket: /run/vpp/api.sock
+  stats_socket: /run/vpp/stats.sock
+
+agentx:
+  socket: /var/agentx/master
+
+polling:
+  stats_interval: 10
+
+logging:
+  level: INFO

@@ -1,0 +1,4 @@
+config/config.yaml.example etc/vpp-snmp-agent/
+systemd/vpp-snmp-agent.service lib/systemd/system/
+systemd/vpp-snmp-agent.default etc/default/
+mibs/VPP-IF-MIB.txt usr/share/snmp/mibs/

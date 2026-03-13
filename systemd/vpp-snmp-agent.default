@@ -1,0 +1,1 @@
+VPP_SNMP_AGENT_ARGS="--vpp-api /run/vpp/api.sock --vpp-stats /run/vpp/stats.sock --agentx-socket /var/agentx/master --stats-interval 10"

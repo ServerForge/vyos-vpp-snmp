@@ -1,0 +1,25 @@
+[Unit]
+Description=VPP SNMP AgentX Daemon
+Documentation=https://github.com/vyos/vyos-vpp-snmp
+After=network.target vpp.service snmpd.service
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/default/vpp-snmp-agent
+ExecStartPre=/bin/mkdir -p /var/agentx
+ExecStartPre=/bin/chmod 770 /var/agentx
+ExecStartPre=/bin/sh -c 'if [ -e /var/agentx/master ]; then chown Debian-snmp:vpp /var/agentx /var/agentx/master; fi'
+ExecStart=/usr/bin/vpp-snmp-agent $VPP_SNMP_AGENT_ARGS
+Restart=always
+RestartSec=10
+StartLimitInterval=200
+StartLimitBurst=5
+User=root
+Group=vpp
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=vpp-snmp-agent
+
+[Install]
+WantedBy=multi-user.target
